@@ -17,13 +17,17 @@ import { renderStyleguide } from "./styleguide.js";
 const nav = (active) => [
   { href: "#/", label: "Главная", active: active === "/" },
   { href: "#/story", label: "История", active: active === "/story" },
-  { href: "#/workspace", label: "Заявки", active: active === "/workspace" },
+  ...(active === "/" ? [] : [
+    { href: "#/workspace", label: "Заявки", active: active === "/workspace" },
+  ]),
 ];
 
 function renderHome() {
+  const current = route();
+  const showRequest = current === "/request";
   renderShell({
     title: `${project.name} — ${project.title}`,
-    nav: [...nav("/"), { href: "#/styleguide", label: "Стиль", active: false }],
+    nav: [...nav(showRequest ? current : "/"), { href: "#/styleguide", label: "Стиль", active: false }],
     content: `
       <section class="hero">
         <div class="container hero-grid">
@@ -59,6 +63,7 @@ function renderHome() {
         </div>
       </section>
 
+      ${showRequest ? `
       <section id="request" class="section">
         <div class="container grid grid-2">
           <div>
@@ -86,9 +91,14 @@ function renderHome() {
           </form>
         </div>
       </section>
+      ` : ""}
     `,
   });
 
+  if (current === "pilot-demo") qs("#pilot-demo").scrollIntoView();
+  if (!showRequest) return;
+
+  qs("#request").scrollIntoView();
   qs("#lead-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -123,8 +133,6 @@ function renderHome() {
       button.textContent = project.form.submit;
     }
   });
-
-  if (route() === "pilot-demo") qs("#pilot-demo").scrollIntoView();
 }
 
 function renderStory() {
@@ -148,8 +156,8 @@ function renderStory() {
         `).join("")}
         <section class="story-scene">
           <h2>Следующий шаг уже понятен</h2>
-          <p class="lead">Вернись на главную и оставь тестовую заявку. Так статья заканчивается действием, а не тупиком.</p>
-          <div class="actions"><a class="button" href="#/">Перейти к форме</a></div>
+          <p class="lead">Открой форму и оставь тестовую заявку. Так статья заканчивается действием, а не тупиком.</p>
+          <div class="actions"><a class="button" href="#/request">Перейти к форме</a></div>
         </section>
       </article>
     `,
@@ -205,8 +213,8 @@ async function workspaceContent() {
           `).join("") : `
             <div class="empty">
               <h3>Заявок пока нет</h3>
-              <p>Открой главную и отправь первую тестовую форму.</p>
-              <a class="button" href="#/">Открыть форму</a>
+              <p>Открой форму и отправь первую тестовую заявку.</p>
+              <a class="button" href="#/request">Открыть форму</a>
             </div>
           `}
         </div>
@@ -285,7 +293,7 @@ async function render() {
 }
 
 onRouteChange(() => {
-  if (route() === "pilot-demo" && qs("#pilot-demo")) return;
+  if (route() === "pilot-demo" && qs("#pilot-demo") && !qs("#request")) return;
   render().catch((error) => {
     console.error(error);
     setNotice(error.message || "Ошибка приложения", "error");
