@@ -29,37 +29,39 @@ function renderHome() {
     title: `${project.name} — ${project.title}`,
     nav: [...nav(showRequest ? current : "/"), { href: "#/styleguide", label: "Стиль", active: false }],
     content: `
-      <section class="hero">
+      <section class="hero pilot-hero">
         <div class="container hero-grid">
-          <div>
-            <p class="eyebrow">${escapeHtml(project.eyebrow)}</p>
+          <div class="pilot-intro">
             <h1>${escapeHtml(project.title)}</h1>
             <p class="lead">${escapeHtml(project.lead)}</p>
-            <div class="actions">
-              <a class="button" href="${escapeHtml(project.telegramUrl)}">${escapeHtml(project.cta)}</a>
-              <a class="button button--secondary" href="#pilot-demo">${escapeHtml(project.secondaryCta)}</a>
-            </div>
+            <a class="button pilot-button" href="${escapeHtml(project.telegramUrl)}">${escapeHtml(project.cta)} <span aria-hidden="true">↗</span></a>
+            <p class="pilot-audience">${escapeHtml(project.audience)}</p>
+            <a class="text-action" href="#pilot-demo">${escapeHtml(project.secondaryCta)} <span aria-hidden="true">↓</span></a>
           </div>
-          <aside class="panel">
-            <span class="badge">Учебное демо</span>
-            <h2 style="margin-top:18px;font-size:32px">Эксперт по ИИ для малого бизнеса</h2>
-            <p>${escapeHtml(project.audience)}</p>
-            <p class="muted small">Пилот для канала, где уже есть ролики и платная консультация.</p>
-          </aside>
+          <div class="pilot-visual">
+            <ol class="pilot-path" aria-label="Путь зрителя">
+              <li><span class="pilot-path-icon pilot-path-icon--video" aria-hidden="true"></span>YouTube</li>
+              <li><span class="pilot-path-icon pilot-path-icon--telegram" aria-hidden="true"></span>Telegram</li>
+              <li><span class="pilot-path-icon pilot-path-icon--chat" aria-hidden="true"></span>Заявка</li>
+            </ol>
+          </div>
         </div>
       </section>
 
-      <section id="pilot-demo" class="section section--soft" aria-label="Учебное демо" tabindex="-1">
-        <div class="container grid grid-3">
-          ${project.benefits.map((item) => `
-            <article class="card">
-              <h3>${escapeHtml(item.title)}</h3>
-              <p>${escapeHtml(item.text)}</p>
-            </article>
-          `).join("")}
-        </div>
-        <div class="container actions">
-          <a class="button" href="${escapeHtml(project.telegramUrl)}">${escapeHtml(project.cta)}</a>
+      <section id="pilot-demo" class="section pilot-demo" aria-labelledby="pilot-demo-title" tabindex="-1">
+        <div class="container">
+          <h2 class="pilot-demo-title" id="pilot-demo-title">Учебное демо</h2>
+          <div class="grid grid-3">
+            ${project.benefits.map((item) => `
+              <article class="card">
+                <h3>${escapeHtml(item.title)}</h3>
+                <p>${escapeHtml(item.text)}</p>
+              </article>
+            `).join("")}
+          </div>
+          <div class="actions">
+            <a class="button pilot-button" href="${escapeHtml(project.telegramUrl)}">${escapeHtml(project.cta)} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </section>
 
@@ -175,7 +177,7 @@ async function workspaceContent() {
         <div class="split">
           <div>
             <p class="eyebrow">Рабочий экран</p>
-            <h1 style="font-size:clamp(38px,6vw,64px)">Заявки</h1>
+            <h1>Заявки</h1>
             <p class="lead">${store.mode === "local"
               ? "Локальные записи видны только в этом браузере."
               : `Вход: ${escapeHtml(session?.user?.email || "владелец")}`}</p>
@@ -291,6 +293,13 @@ async function render() {
   if (current === "/styleguide") return renderStyleguide();
   return renderHome();
 }
+
+qs(".skip-link").addEventListener("click", (event) => {
+  const main = qs("#main");
+  if (!main) return;
+  event.preventDefault();
+  main.focus();
+});
 
 onRouteChange(() => {
   if (route() === "pilot-demo" && qs("#pilot-demo") && !qs("#request")) return;
