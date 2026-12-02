@@ -1,8 +1,9 @@
-import { renderShell } from "./ui.js";
+import { escapeHtml, renderShell } from "./ui.js";
+import { project } from "./project.js";
 
 export function renderStyleguide(activePath = "/styleguide") {
   renderShell({
-    title: "Стиль проекта — AIRC Starter",
+    title: `Стиль проекта — ${project.name}`,
     nav: [
       { href: "#/", label: "Проект", active: false },
       { href: "#/workspace", label: "Рабочий экран", active: false },
@@ -12,17 +13,17 @@ export function renderStyleguide(activePath = "/styleguide") {
       <section class="section">
         <div class="container">
           <p class="eyebrow">DESIGN_SYSTEM.md</p>
-          <h1 style="font-size:clamp(38px,6vw,64px)">Стиль проекта</h1>
+          <h1>Стиль проекта</h1>
           <p class="lead">Эта страница помогает агенту видеть повторяемые правила, а тебе — ловить случайные цвета, размеры и компоненты.</p>
 
           <div class="style-row">
             <strong>Цвета</strong>
             <div class="swatches">
-              <div class="swatch" style="background:#f7f5fb">Фон</div>
-              <div class="swatch" style="background:#ffffff">Карточка</div>
-              <div class="swatch" style="background:#201a2b;color:white">Текст</div>
-              <div class="swatch" style="background:#6d45d7;color:white">Акцент</div>
-              <div class="swatch" style="background:#a12b3b;color:white">Ошибка</div>
+              <div class="swatch" style="background:var(--bg)">Фон</div>
+              <div class="swatch" style="background:var(--surface)">Карточка</div>
+              <div class="swatch" style="background:var(--text);color:var(--surface)">Текст</div>
+              <div class="swatch" style="background:var(--accent)">Акцент</div>
+              <div class="swatch" style="background:var(--danger);color:white">Ошибка</div>
             </div>
           </div>
 
@@ -32,6 +33,7 @@ export function renderStyleguide(activePath = "/styleguide") {
               <button class="button">Главное действие</button>
               <button class="button button--secondary">Вторичное</button>
               <button class="button button--danger">Опасное</button>
+              <a class="text-action" href="#pilot-demo">${escapeHtml(project.secondaryCta)} <span aria-hidden="true">↓</span></a>
             </div>
           </div>
 

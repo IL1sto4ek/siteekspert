@@ -17,49 +17,59 @@ import { renderStyleguide } from "./styleguide.js";
 const nav = (active) => [
   { href: "#/", label: "Главная", active: active === "/" },
   { href: "#/story", label: "История", active: active === "/story" },
-  { href: "#/workspace", label: "Заявки", active: active === "/workspace" },
+  ...(active === "/" ? [] : [
+    { href: "#/workspace", label: "Заявки", active: active === "/workspace" },
+  ]),
 ];
 
 function renderHome() {
+  const current = route();
+  const showRequest = current === "/request";
   renderShell({
     title: `${project.name} — ${project.title}`,
-    nav: [...nav("/"), { href: "#/styleguide", label: "Стиль", active: false }],
+    nav: [...nav(showRequest ? current : "/"), { href: "#/styleguide", label: "Стиль", active: false }],
     content: `
-      <section class="hero">
+      <section class="hero pilot-hero">
         <div class="container hero-grid">
-          <div>
-            <p class="eyebrow">${escapeHtml(project.eyebrow)}</p>
+          <div class="pilot-intro">
             <h1>${escapeHtml(project.title)}</h1>
             <p class="lead">${escapeHtml(project.lead)}</p>
-            <div class="actions">
-              <a class="button" href="#request">${escapeHtml(project.cta)}</a>
-              <a class="button button--secondary" href="#/story">${escapeHtml(project.secondaryCta)}</a>
-            </div>
+            <a class="button pilot-button" href="${escapeHtml(project.telegramUrl)}">${escapeHtml(project.cta)} <span aria-hidden="true">↗</span></a>
+            <p class="pilot-audience">${escapeHtml(project.audience)}</p>
+            <a class="text-action" href="#pilot-demo">${escapeHtml(project.secondaryCta)} <span aria-hidden="true">↓</span></a>
           </div>
-          <aside class="panel">
-            <span class="badge">Кому подходит</span>
-            <h2 style="margin-top:18px;font-size:32px">Один конкретный пользователь</h2>
-            <p>${escapeHtml(project.audience)}</p>
-            <p class="muted small">Замени этот текст через <code>src/project.js</code> или попроси агента изменить только смысловой слой.</p>
-          </aside>
+          <div class="pilot-visual">
+            <ol class="pilot-path" aria-label="Путь зрителя">
+              <li><span class="pilot-path-icon pilot-path-icon--video" aria-hidden="true"></span>YouTube</li>
+              <li><span class="pilot-path-icon pilot-path-icon--telegram" aria-hidden="true"></span>Telegram</li>
+              <li><span class="pilot-path-icon pilot-path-icon--chat" aria-hidden="true"></span>Заявка</li>
+            </ol>
+          </div>
         </div>
       </section>
 
-      <section class="section section--soft">
-        <div class="container grid grid-3">
-          ${project.benefits.map((item) => `
-            <article class="card">
-              <h3>${escapeHtml(item.title)}</h3>
-              <p>${escapeHtml(item.text)}</p>
-            </article>
-          `).join("")}
+      <section id="pilot-demo" class="section pilot-demo" aria-labelledby="pilot-demo-title" tabindex="-1">
+        <div class="container">
+          <h2 class="pilot-demo-title" id="pilot-demo-title">Учебное демо</h2>
+          <div class="grid grid-3">
+            ${project.benefits.map((item) => `
+              <article class="card">
+                <h3>${escapeHtml(item.title)}</h3>
+                <p>${escapeHtml(item.text)}</p>
+              </article>
+            `).join("")}
+          </div>
+          <div class="actions">
+            <a class="button pilot-button" href="${escapeHtml(project.telegramUrl)}">${escapeHtml(project.cta)} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </section>
 
+      ${showRequest ? `
       <section id="request" class="section">
         <div class="container grid grid-2">
           <div>
-            <p class="eyebrow">Главное действие</p>
+            <p class="eyebrow">Тестовая форма</p>
             <h2>${escapeHtml(project.form.title)}</h2>
             <p class="lead">${escapeHtml(project.form.note)}</p>
           </div>
@@ -79,13 +89,18 @@ function renderHome() {
               <textarea name="problem" maxlength="1200" required></textarea>
             </label>
             <p id="form-error" class="field-error" hidden></p>
-            <button class="button" type="submit">${escapeHtml(project.cta)}</button>
+            <button class="button" type="submit">${escapeHtml(project.form.submit)}</button>
           </form>
         </div>
       </section>
+      ` : ""}
     `,
   });
 
+  if (current === "pilot-demo") qs("#pilot-demo").scrollIntoView();
+  if (!showRequest) return;
+
+  qs("#request").scrollIntoView();
   qs("#lead-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -117,7 +132,7 @@ function renderHome() {
       error.hidden = false;
     } finally {
       button.disabled = false;
-      button.textContent = project.cta;
+      button.textContent = project.form.submit;
     }
   });
 }
@@ -129,9 +144,9 @@ function renderStory() {
     content: `
       <article class="story">
         <section class="story-scene">
-          <p class="eyebrow">Пример анимационной статьи</p>
+          <p class="eyebrow">Учебное демо</p>
           <h1>${escapeHtml(project.title)}</h1>
-          <p class="lead">Сцены работают даже без анимации. Сначала смысл, потом движение.</p>
+          <p class="lead">Пример пилота для эксперта по ИИ, который продаёт консультации малому бизнесу.</p>
         </section>
         ${project.story.map((scene) => `
           <section class="story-scene">
@@ -143,8 +158,8 @@ function renderStory() {
         `).join("")}
         <section class="story-scene">
           <h2>Следующий шаг уже понятен</h2>
-          <p class="lead">Вернись на главную и оставь тестовую заявку. Так статья заканчивается действием, а не тупиком.</p>
-          <div class="actions"><a class="button" href="#/">Перейти к форме</a></div>
+          <p class="lead">Открой форму и оставь тестовую заявку. Так статья заканчивается действием, а не тупиком.</p>
+          <div class="actions"><a class="button" href="#/request">Перейти к форме</a></div>
         </section>
       </article>
     `,
@@ -162,7 +177,7 @@ async function workspaceContent() {
         <div class="split">
           <div>
             <p class="eyebrow">Рабочий экран</p>
-            <h1 style="font-size:clamp(38px,6vw,64px)">Заявки</h1>
+            <h1>Заявки</h1>
             <p class="lead">${store.mode === "local"
               ? "Локальные записи видны только в этом браузере."
               : `Вход: ${escapeHtml(session?.user?.email || "владелец")}`}</p>
@@ -200,8 +215,8 @@ async function workspaceContent() {
           `).join("") : `
             <div class="empty">
               <h3>Заявок пока нет</h3>
-              <p>Открой главную и отправь первую тестовую форму.</p>
-              <a class="button" href="#/">Открыть форму</a>
+              <p>Открой форму и отправь первую тестовую заявку.</p>
+              <a class="button" href="#/request">Открыть форму</a>
             </div>
           `}
         </div>
@@ -238,8 +253,8 @@ async function renderWorkspace() {
 
   qs("#seed-leads")?.addEventListener("click", async () => {
     await store.reset("lead", [
-      { status: "new", payload: { name: "Анна", contact: "@anna_demo", problem: "Заявки теряются между Telegram и таблицей." } },
-      { status: "contacted", payload: { name: "Михаил", contact: "mikhail@example.test", problem: "После созвона никто не фиксирует следующий шаг." } },
+      { status: "new", payload: { name: "Анна (демо)", contact: "anna@example.test", problem: "Хочу проверить, переходят ли зрители из ролика про ИИ в Telegram и обращаются ли за консультацией." } },
+      { status: "contacted", payload: { name: "Михаил (демо)", contact: "mikhail@example.test", problem: "Есть ролик про ИИ для малого бизнеса. Хочу обсудить пост с чек-листом и призывом написать в личку." } },
     ]);
     await renderWorkspace();
   });
@@ -279,7 +294,15 @@ async function render() {
   return renderHome();
 }
 
+qs(".skip-link").addEventListener("click", (event) => {
+  const main = qs("#main");
+  if (!main) return;
+  event.preventDefault();
+  main.focus();
+});
+
 onRouteChange(() => {
+  if (route() === "pilot-demo" && qs("#pilot-demo") && !qs("#request")) return;
   render().catch((error) => {
     console.error(error);
     setNotice(error.message || "Ошибка приложения", "error");

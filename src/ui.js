@@ -1,3 +1,5 @@
+import { project } from "./project.js";
+
 export function qs(selector, root = document) {
   return root.querySelector(selector);
 }
@@ -43,12 +45,12 @@ export function renderShell({ title, nav, content }) {
   const root = qs("#app");
   root.innerHTML = `
     <header class="site-header">
-      <a class="brand" href="#/">AIRC Starter</a>
+      <a class="brand" href="#/">${escapeHtml(project.name)}</a>
       <nav class="nav" aria-label="Главная навигация">
         ${nav.map((item) => `<a href="${item.href}" ${item.active ? 'aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`).join("")}
       </nav>
     </header>
-    <main id="main">${content}</main>
+    <main id="main" tabindex="-1">${content}</main>
     <div id="global-notice" class="notice" hidden role="status" aria-live="polite"></div>
     <footer class="site-footer">
       <span>Собрано на AIRC Starter</span>

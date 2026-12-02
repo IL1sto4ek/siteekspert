@@ -2,6 +2,7 @@
 Thumbs.db
 dist/
 node_modules/
+.omx/
 .env
 .env.*
 !.env.example
